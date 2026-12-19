@@ -1,0 +1,1 @@
+{"d":32,"depth":2,"heads":4,"kv":2,"activation":"swiglu","pre":true,"position":"rope","length":64,"norm":"dyt","vision":0,"seed":1,"steps":100,"warm":10,"batch":8,"accum":1,"lr":0.003,"precision":"fp32","dataset":"wiki2","device":"cpu"}

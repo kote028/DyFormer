@@ -1,0 +1,14 @@
+.venv/
+env/
+data/
+*.log
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+node_modules/
+
+# Keep third-party data and local-only vision weights out of releases
+runs/cifar*/last.pt
+.env
+.env.*
+*.pem

@@ -1,0 +1,31 @@
+\documentclass{article}
+\usepackage[margin=1in]{geometry}
+\title{DyFormer: a controlled byte-level pilot}
+\author{Independent reproduction study}
+\date{}
+\begin{document}
+\maketitle
+\section{Question}
+Zhu et al. (CVPR 2025) report that Dynamic Tanh can match normalized Transformers across several settings. They use a separate embedding scale and tailored initialization in language models. We test a narrower question: can replacing every normalization site directly with
+$y_i=\gamma_i\tanh(\alpha x_i)+\beta_i$
+keep validation loss within 0.05 nats per byte of RMSNorm? A separate exploratory variant gives each channel its own $\alpha_i$.
+\section{Protocol}
+We use two preactivation decoder blocks of width 32 with rotary positions, four query heads, two key/value heads and SwiGLU. Each of three paired seeds uses 100 AdamW steps, 512 targets per step, 10 warmup steps and cosine decay from 0.003 to 0.0003. We sample WikiText-2 raw UTF-8 streams after global exact line deduplication with held-out priority. Each evaluation covers 4096 target bytes at the start of its split with context reset every 64 bytes. This small prefix can bias estimates.
+\section{CPU results}
+Mean and sample standard deviation across seeds. Latency measures eight greedy bytes from eight input bytes, batch one, median of ten trials per seed on one PyTorch thread on an i7-1255U.\par
+\begin{center}
+\begin{tabular}{lrrr}
+Method & Validation & Test perplexity & Latency (ms) \\
+\hline
+\input{table.tex}
+\end{tabular}
+\end{center}
+Scalar DyT missed the tolerance. Channel scaling added 155 parameters and did not improve mean loss. At step 20 scalar DyT already trailed RMSNorm by roughly 0.64 nats per byte. The final DyT input yielded about 88 percent saturation ($|\tanh|>0.99$) on one validation batch. The last block residual RMS averaged 22.4 versus 3.55 for RMSNorm. These observations suggest testing residual scale controls. They do not establish causality. In seed one, raising the learning rate to 0.01 improved validation loss despite increased saturation. Identity produced lower loss but a peak gradient norm above eight before clipping.
+\section{Separate vision pilot}
+We used bidirectional attention, learned patch positions, mean pooling and one seed per method. Each run sampled 800 images with replacement. We retained all test images and removed exact cross-split duplicates with held-out priority. An initial CIFAR-100 pass was excluded after finding overlap. Corrected top-1 test accuracies for LN, RMSNorm and DyT were respectively 22.16, 21.71 and 19.56 percent on CIFAR-10 and 2.48, 2.62 and 2.10 percent on CIFAR-100. These early training measurements have no across-seed uncertainty estimate.
+\section{Limits}
+Three short runs cannot establish a general ranking. The hardware was shared and timings include Python generation overhead. GPU behavior, scaling and full-corpus generalization remain open. Byte perplexities cannot be compared directly to subword perplexities.
+\begin{thebibliography}{1}
+\bibitem{dyt} J. Zhu, X. Chen, K. He, Y. LeCun and Z. Liu. Transformers without Normalization. CVPR, 2025. arXiv:2503.10622.
+\end{thebibliography}
+\end{document}

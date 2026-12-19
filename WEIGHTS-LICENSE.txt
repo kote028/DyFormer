@@ -1,0 +1,8 @@
+The original contributions to the DyFormer WikiText pilot weights are distributed
+under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
+
+Credit DyFormer, the Salesforce WikiText corpus by Merity et al.
+(https://huggingface.co/datasets/Salesforce/wikitext), and Wikipedia contributors.
+The training pipeline deduplicated text, encoded it as UTF-8 and trained a causal
+language model. Preserve attribution and indicate modifications. This notice
+covers the pilot weights only. No datasets are included.

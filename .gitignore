@@ -12,3 +12,6 @@ runs/cifar*/last.pt
 .env
 .env.*
 *.pem
+
+# Keep local notes and generated reports out of Git
+*.md
